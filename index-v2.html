@@ -1,0 +1,1479 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Situation Awareness: Intelligence-Led Restraint Over Reactive Engagements in Complex Terrain</title>
+<style>
+  :root {
+    --bg-dark: #0b0e11;
+    --bg-panel: #12171c;
+    --bg-card: #171e24;
+    --bg-elevated: #1e272f;
+    --gold-primary: #d4af37;
+    --gold-light: #f3e5ab;
+    --gold-dark: #8a6d1c;
+    --gold-glow: rgba(212, 175, 55, 0.35);
+    --olive-accent: #4b5d43;
+    --olive-bright: #7d9b6f;
+    --text-main: #e6e9ec;
+    --text-muted: #9aa5b1;
+    --danger-red: #c0392b;
+    --amber-warn: #d68910;
+    --border-subtle: #27323c;
+    --font-sans: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    --font-mono: 'Consolas', 'Courier New', monospace;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    background-color: var(--bg-dark);
+    color: var(--text-main);
+    font-family: var(--font-sans);
+    line-height: 1.65;
+    overflow-x: hidden;
+  }
+
+  /* ================= GOLD EMBOSSED LOCK SCREEN ================= */
+  #lock-screen {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    background: radial-gradient(circle at center, #1a1f24 0%, #07090b 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    transition: opacity 0.6s ease, visibility 0.6s ease;
+  }
+
+  #lock-screen.unlocked {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+
+  .lock-grid-overlay {
+    position: absolute;
+    inset: 0;
+    background-image: 
+      linear-gradient(rgba(212, 175, 55, 0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(212, 175, 55, 0.04) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+  }
+
+  .lock-container {
+    position: relative;
+    max-width: 560px;
+    width: 100%;
+    background: linear-gradient(145deg, #161a1e, #0d1013);
+    border: 2px solid var(--gold-primary);
+    box-shadow: 
+      0 0 50px rgba(0, 0, 0, 0.9),
+      0 0 30px var(--gold-glow),
+      inset 0 0 25px rgba(212, 175, 55, 0.12);
+    padding: 48px 36px;
+    text-align: center;
+    border-radius: 4px;
+  }
+
+  .lock-corner {
+    position: absolute;
+    width: 18px;
+    height: 18px;
+    border: 3px solid var(--gold-light);
+  }
+  .tl { top: 8px; left: 8px; border-right: none; border-bottom: none; }
+  .tr { top: 8px; right: 8px; border-left: none; border-bottom: none; }
+  .bl { bottom: 8px; left: 8px; border-right: none; border-top: none; }
+  .br { bottom: 8px; right: 8px; border-left: none; border-top: none; }
+
+  .emblem-crest {
+    width: 92px;
+    height: 92px;
+    margin: 0 auto 22px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 30% 30%, #f5e08e, #b8860b 65%, #5c4305 100%);
+    box-shadow: 
+      0 4px 15px rgba(0,0,0,0.8),
+      0 0 25px rgba(212, 175, 55, 0.45),
+      inset 0 2px 4px rgba(255,255,255,0.6);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 3px solid #2b2105;
+  }
+
+  .emblem-crest svg {
+    width: 48px;
+    height: 48px;
+    fill: #1a1403;
+    filter: drop-shadow(0 1px 0 rgba(255,255,255,0.4));
+  }
+
+  .classification-tag {
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    letter-spacing: 3px;
+    color: var(--gold-primary);
+    text-transform: uppercase;
+    margin-bottom: 10px;
+    display: inline-block;
+    padding: 3px 12px;
+    border: 1px solid rgba(212, 175, 55, 0.4);
+    background: rgba(212, 175, 55, 0.08);
+  }
+
+  .gold-embossed-title {
+    font-size: 2.1rem;
+    font-weight: 800;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin: 12px 0 8px;
+    background: linear-gradient(180deg, #fff6cc 0%, #e6c252 45%, #a67c1e 85%, #f0d77b 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    filter: drop-shadow(0px 2px 2px rgba(0, 0, 0, 0.95));
+  }
+
+  .lock-subtitle {
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    letter-spacing: 1px;
+    margin-bottom: 30px;
+  }
+
+  .auth-box {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    max-width: 360px;
+    margin: 0 auto;
+  }
+
+  .auth-input {
+    width: 100%;
+    padding: 14px 16px;
+    background: #090c0e;
+    border: 1px solid var(--gold-dark);
+    color: var(--gold-light);
+    font-family: var(--font-mono);
+    font-size: 1.05rem;
+    letter-spacing: 3px;
+    text-align: center;
+    border-radius: 3px;
+    outline: none;
+    transition: border-color 0.25s, box-shadow 0.25s;
+  }
+
+  .auth-input:focus {
+    border-color: var(--gold-primary);
+    box-shadow: 0 0 14px rgba(212, 175, 55, 0.35);
+  }
+
+  .auth-btn {
+    padding: 14px 20px;
+    background: linear-gradient(180deg, #e5c158 0%, #b38728 100%);
+    color: #110d02;
+    font-weight: 800;
+    font-size: 0.95rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    border: 1px solid #f7e39c;
+    border-radius: 3px;
+    cursor: pointer;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.6);
+    transition: transform 0.15s, filter 0.2s;
+  }
+
+  .auth-btn:hover {
+    filter: brightness(1.08);
+    transform: translateY(-1px);
+  }
+
+  .auth-error {
+    color: #ff6b6b;
+    font-family: var(--font-mono);
+    font-size: 0.82rem;
+    min-height: 20px;
+    margin-top: 4px;
+  }
+
+  .lock-footer-meta {
+    margin-top: 28px;
+    padding-top: 16px;
+    border-top: 1px solid rgba(212, 175, 55, 0.2);
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    color: #7b848e;
+    letter-spacing: 1px;
+  }
+
+  /* ================= MAIN MILITARY COMMAND LAYOUT ================= */
+  #main-app {
+    display: none;
+  }
+
+  #main-app.visible {
+    display: block;
+  }
+
+  .top-classification-banner {
+    background: #1a241b;
+    border-bottom: 2px solid var(--gold-primary);
+    color: var(--gold-light);
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    letter-spacing: 2px;
+    text-align: center;
+    padding: 6px 12px;
+    text-transform: uppercase;
+  }
+
+  .command-header {
+    background: linear-gradient(180deg, #13191f 0%, #0d1115 100%);
+    border-bottom: 1px solid var(--border-subtle);
+    padding: 28px 32px;
+  }
+
+  .header-inner {
+    max-width: 1440px;
+    margin: 0 auto;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 20px;
+  }
+
+  .header-title-block {
+    max-width: 960px;
+  }
+
+  .unit-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    color: var(--gold-primary);
+    background: rgba(212, 175, 55, 0.1);
+    border: 1px solid rgba(212, 175, 55, 0.35);
+    padding: 4px 10px;
+    border-radius: 2px;
+    margin-bottom: 12px;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+  }
+
+  .main-doc-title {
+    font-size: 1.95rem;
+    font-weight: 800;
+    color: #ffffff;
+    line-height: 1.25;
+    letter-spacing: 0.5px;
+    margin-bottom: 10px;
+  }
+
+  .header-status-panel {
+    background: var(--bg-panel);
+    border: 1px solid var(--border-subtle);
+    border-left: 3px solid var(--gold-primary);
+    padding: 14px 18px;
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    min-width: 270px;
+  }
+
+  .status-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 3px 0;
+    border-bottom: 1px dashed #242e38;
+  }
+  .status-row:last-child { border-bottom: none; }
+  .status-label { color: var(--text-muted); }
+  .status-val { color: var(--gold-light); font-weight: 700; }
+
+  /* Navigation Bar */
+  .mdmp-nav {
+    background: #10151a;
+    border-bottom: 1px solid var(--border-subtle);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  .mdmp-nav-inner {
+    max-width: 1440px;
+    margin: 0 auto;
+    padding: 0 32px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .nav-link {
+    color: var(--text-muted);
+    text-decoration: none;
+    font-family: var(--font-mono);
+    font-size: 0.82rem;
+    padding: 12px 16px;
+    border-bottom: 2px solid transparent;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    transition: all 0.2s;
+  }
+
+  .nav-link:hover, .nav-link.active {
+    color: var(--gold-light);
+    border-bottom-color: var(--gold-primary);
+    background: rgba(212, 175, 55, 0.06);
+  }
+
+  .container {
+    max-width: 1440px;
+    margin: 0 auto;
+    padding: 32px;
+  }
+
+  .section-block {
+    background: var(--bg-panel);
+    border: 1px solid var(--border-subtle);
+    border-radius: 4px;
+    padding: 28px 32px;
+    margin-bottom: 32px;
+    box-shadow: 0 6px 24px rgba(0, 0, 0, 0.35);
+  }
+
+  .section-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    border-bottom: 1px solid var(--border-subtle);
+    padding-bottom: 14px;
+    margin-bottom: 20px;
+  }
+
+  .section-title {
+    font-size: 1.35rem;
+    font-weight: 700;
+    color: var(--gold-light);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .section-code {
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    background: #1d262f;
+    color: var(--gold-primary);
+    padding: 3px 8px;
+    border: 1px solid rgba(212, 175, 55, 0.3);
+    border-radius: 2px;
+  }
+
+  p {
+    margin-bottom: 16px;
+    color: var(--text-main);
+    font-size: 1.02rem;
+  }
+
+  strong {
+    color: #ffffff;
+  }
+
+  ul.tactical-list, ol.tactical-list {
+    margin: 14px 0 20px 24px;
+  }
+
+  ul.tactical-list li, ol.tactical-list li {
+    margin-bottom: 10px;
+    padding-left: 6px;
+  }
+
+  /* ================= 25 TABS INTERACTIVE CONSOLE ================= */
+  .tabs-control-bar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 18px;
+    background: var(--bg-card);
+    padding: 14px 18px;
+    border: 1px solid var(--border-subtle);
+    border-radius: 4px;
+  }
+
+  .search-input {
+    background: #0d1115;
+    border: 1px solid #32404d;
+    color: var(--text-main);
+    padding: 9px 14px;
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
+    width: 320px;
+    max-width: 100%;
+    border-radius: 3px;
+  }
+
+  .search-input:focus {
+    outline: none;
+    border-color: var(--gold-primary);
+  }
+
+  .tab-nav-buttons {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+
+  .step-btn {
+    background: #1d262f;
+    border: 1px solid #354452;
+    color: var(--gold-light);
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    padding: 8px 14px;
+    cursor: pointer;
+    border-radius: 3px;
+    transition: all 0.2s;
+  }
+
+  .step-btn:hover {
+    border-color: var(--gold-primary);
+    background: #25313d;
+  }
+
+  .scenario-tabs-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(215px, 1fr));
+    gap: 8px;
+    margin-bottom: 24px;
+  }
+
+  .scenario-tab-btn {
+    background: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    color: var(--text-muted);
+    text-align: left;
+    padding: 10px 12px;
+    border-radius: 3px;
+    cursor: pointer;
+    font-family: var(--font-sans);
+    font-size: 0.85rem;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    transition: all 0.18s;
+  }
+
+  .scenario-tab-btn:hover {
+    background: var(--bg-elevated);
+    color: #fff;
+    border-color: #485866;
+  }
+
+  .scenario-tab-btn.active {
+    background: linear-gradient(90deg, rgba(212, 175, 55, 0.22) 0%, rgba(23, 30, 36, 0.95) 100%);
+    border-color: var(--gold-primary);
+    color: var(--gold-light);
+    font-weight: 700;
+    box-shadow: 0 0 12px rgba(212, 175, 55, 0.15);
+  }
+
+  .tab-num {
+    font-family: var(--font-mono);
+    font-size: 0.76rem;
+    background: #0e1317;
+    color: var(--gold-primary);
+    padding: 2px 6px;
+    border-radius: 2px;
+    border: 1px solid rgba(212, 175, 55, 0.3);
+    flex-shrink: 0;
+  }
+
+  /* Active Scenario Dossier Panel */
+  .scenario-dossier {
+    background: #0e1318;
+    border: 1px solid var(--gold-dark);
+    border-top: 4px solid var(--gold-primary);
+    border-radius: 4px;
+    padding: 28px;
+  }
+
+  .dossier-top {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 16px;
+    padding-bottom: 18px;
+    border-bottom: 1px solid var(--border-subtle);
+    margin-bottom: 22px;
+  }
+
+  .dossier-id {
+    font-family: var(--font-mono);
+    color: var(--gold-primary);
+    font-size: 0.85rem;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+  }
+
+  .dossier-title {
+    font-size: 1.6rem;
+    font-weight: 800;
+    color: #ffffff;
+    margin-top: 4px;
+  }
+
+  .dossier-env-tag {
+    font-family: var(--font-mono);
+    font-size: 0.82rem;
+    background: rgba(75, 93, 67, 0.35);
+    border: 1px solid var(--olive-bright);
+    color: #d4e6cc;
+    padding: 6px 12px;
+    border-radius: 3px;
+  }
+
+  .dossier-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+    gap: 20px;
+    margin-bottom: 22px;
+  }
+
+  .dossier-box {
+    background: var(--bg-panel);
+    border: 1px solid var(--border-subtle);
+    padding: 18px 20px;
+    border-radius: 4px;
+  }
+
+  .dossier-box.highlight-gap {
+    border-left: 4px solid var(--amber-warn);
+  }
+
+  .dossier-box.highlight-dir {
+    border-left: 4px solid var(--gold-primary);
+  }
+
+  .dossier-box.highlight-sight {
+    border-left: 4px solid var(--olive-bright);
+  }
+
+  .box-label {
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 1.2px;
+    color: var(--gold-primary);
+    margin-bottom: 8px;
+    font-weight: 700;
+  }
+
+  .mdmp-expansion-bar {
+    background: #141b22;
+    border: 1px solid #2b3845;
+    border-radius: 4px;
+    padding: 20px;
+    margin-top: 16px;
+  }
+
+  .mdmp-expansion-title {
+    font-family: var(--font-mono);
+    font-size: 0.88rem;
+    color: var(--gold-light);
+    text-transform: uppercase;
+    letter-spacing: 1.2px;
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .mdmp-tri-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 16px;
+  }
+
+  .mdmp-subcard {
+    background: #0d1216;
+    border: 1px solid #222c36;
+    padding: 14px;
+    border-radius: 3px;
+  }
+
+  .mdmp-subcard h4 {
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    color: #8ab4f8;
+    margin-bottom: 6px;
+    text-transform: uppercase;
+  }
+
+  .mdmp-subcard p {
+    font-size: 0.92rem;
+    margin-bottom: 0;
+    color: #cfd8e3;
+  }
+
+  /* ================= INFERENCE & MDMP GRID ================= */
+  .inference-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 20px;
+    margin-top: 16px;
+  }
+
+  .inference-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    border-top: 3px solid var(--gold-primary);
+    padding: 20px;
+    border-radius: 4px;
+  }
+
+  .inference-card h3 {
+    font-size: 1.08rem;
+    color: var(--gold-light);
+    margin-bottom: 10px;
+  }
+
+  /* ================= FULL MATRIX REFERENCE TABLE ================= */
+  .table-wrapper {
+    overflow-x: auto;
+    border: 1px solid var(--border-subtle);
+    border-radius: 4px;
+  }
+
+  table.matrix-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.92rem;
+  }
+
+  table.matrix-table th {
+    background: #1a222b;
+    color: var(--gold-light);
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    text-align: left;
+    padding: 14px 16px;
+    border-bottom: 2px solid var(--gold-dark);
+  }
+
+  table.matrix-table td {
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--border-subtle);
+    vertical-align: top;
+  }
+
+  table.matrix-table tr:nth-child(even) {
+    background: rgba(255, 255, 255, 0.015);
+  }
+
+  table.matrix-table tr:hover {
+    background: rgba(212, 175, 55, 0.05);
+  }
+
+  /* ================= MDMP STAFF WORKFLOW ================= */
+  .mdmp-steps {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 16px;
+    margin-top: 18px;
+  }
+
+  .mdmp-step-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    padding: 18px;
+    border-radius: 4px;
+    position: relative;
+  }
+
+  .step-badge {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: #0b0e11;
+    background: var(--gold-primary);
+    font-weight: 800;
+    padding: 2px 8px;
+    border-radius: 2px;
+    display: inline-block;
+    margin-bottom: 8px;
+  }
+
+  .mdmp-step-card h4 {
+    color: #fff;
+    margin-bottom: 8px;
+    font-size: 1rem;
+  }
+
+  .mdmp-step-card p {
+    font-size: 0.9rem;
+    color: var(--text-muted);
+    margin-bottom: 0;
+  }
+
+  .command-footer {
+    border-top: 1px solid var(--border-subtle);
+    background: #090c0f;
+    padding: 24px 32px;
+    text-align: center;
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    color: var(--text-muted);
+  }
+
+  @media (max-width: 768px) {
+    .command-header, .container { padding: 20px 16px; }
+    .section-block { padding: 20px 16px; }
+    .gold-embossed-title { font-size: 1.65rem; }
+    .main-doc-title { font-size: 1.45rem; }
+    .mdmp-nav { position: static; }
+    .mdmp-nav-inner { padding: 6px 12px; gap: 4px; }
+    .nav-link { padding: 8px 10px; font-size: 0.76rem; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ==================== GOLD EMBOSSED LOCK SCREEN ==================== -->
+<div id="lock-screen" role="dialog" aria-modal="true" aria-labelledby="lock-title">
+  <div class="lock-grid-overlay"></div>
+  <div class="lock-container">
+    <div class="lock-corner tl"></div>
+    <div class="lock-corner tr"></div>
+    <div class="lock-corner bl"></div>
+    <div class="lock-corner br"></div>
+
+    <div class="emblem-crest" aria-hidden="true">
+      <svg viewBox="0 0 24 24">
+        <path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm0 3.18l6 2.67v4.15c0 4.12-2.67 7.97-6 9.15-3.33-1.18-6-5.03-6-9.15V6.85l6-2.67zm0 2.82l-3.5 3.5 1.41 1.41L11 10.83V16h2v-5.17l1.09 1.08 1.41-1.41L12 7z"/>
+      </svg>
+    </div>
+
+    <div class="classification-tag">RESTRICTED // TACTICAL DOCTRINE &amp; MDMP</div>
+    <h1 id="lock-title" class="gold-embossed-title">Ops Situation Awareness Playbook</h1>
+    <div class="lock-subtitle">INTELLIGENCE-LED RESTRAINT &amp; TERRAIN INFERENCE CONSOLE</div>
+
+    <form id="unlock-form" class="auth-box" onsubmit="return verifyAccess(event)">
+      <input 
+        type="password" 
+        id="passcode-input" 
+        class="auth-input" 
+        placeholder="ENTER ACCESS CODE" 
+        autocomplete="off" 
+        required
+      />
+      <button type="submit" class="auth-btn">AUTHENTICATE &amp; ENTER PLAYBOOK</button>
+      <div id="auth-error" class="auth-error" aria-live="polite"></div>
+    </form>
+
+    <div class="lock-footer-meta">
+      AUTHORIZED PERSONNEL ONLY &bull; COMPLEX TERRAIN OPERATIONS &bull; VERIFY BEFORE ENGAGEMENT
+    </div>
+  </div>
+</div>
+
+<!-- ==================== MAIN WEBSITE CONTENT ==================== -->
+<div id="main-app">
+  <div class="top-classification-banner">
+    TACTICAL INTELLIGENCE &amp; MILITARY DECISION-MAKING PROCESS (MDMP) PLAYBOOK // COMPLEX TERRAIN OPERATIONS
+  </div>
+
+  <header class="command-header">
+    <div class="header-inner">
+      <div class="header-title-block">
+        <div class="unit-badge">&#9733; DOCTRINAL FIELD MANUAL &bull; SITUATION AWARENESS</div>
+        <h1 class="main-doc-title">Situation Awareness: Intelligence-Led Restraint Over Reactive Engagements in Complex Terrain</h1>
+        <p style="color: var(--text-muted); margin-bottom: 0; font-size: 0.96rem;">
+          Operational Decision-Making Architecture for Mountain, Forested, Riverine, and Semi-Urban Environments
+        </p>
+      </div>
+      <div class="header-status-panel">
+        <div class="status-row"><span class="status-label">DOCTRINE:</span><span class="status-val">INFO-FIRST RESTRAINT</span></div>
+        <div class="status-row"><span class="status-label">SCENARIOS:</span><span class="status-val">25 TERRAIN SECTORS</span></div>
+        <div class="status-row"><span class="status-label">CYCLE:</span><span class="status-val">PAUSE &bull; PROBE &bull; CONFIRM</span></div>
+        <div class="status-row"><span class="status-label">ACCESS:</span><span class="status-val" style="color: #7d9b6f;">VERIFIED</span></div>
+      </div>
+    </div>
+  </header>
+
+  <nav class="mdmp-nav" aria-label="Primary Sections">
+    <div class="mdmp-nav-inner">
+      <a href="#sec-abstract" class="nav-link active">01. Executive Abstract</a>
+      <a href="#sec-doctrine" class="nav-link">02. Core Doctrine</a>
+      <a href="#sec-scenarios" class="nav-link">03. 25 Tactical Scenario Tabs</a>
+      <a href="#sec-inference" class="nav-link">04. Intelligence Gap Inference</a>
+      <a href="#sec-loop" class="nav-link">05. Pause-Probe-Confirm &amp; MDMP</a>
+      <a href="#sec-matrix" class="nav-link">06. Full 25-Scenario Matrix</a>
+    </div>
+  </nav>
+
+  <main class="container">
+
+    <!-- 01. EXECUTIVE ABSTRACT -->
+    <section id="sec-abstract" class="section-block">
+      <div class="section-header">
+        <h2 class="section-title">Executive Abstract</h2>
+        <span class="section-code">PARA 01 // STRATEGIC OVERVIEW</span>
+      </div>
+      <p>
+        Tactical encounters in mountainous, forested, and semi-urban environments—such as those across the Kashmir region—frequently reward speed and force while penalizing hasty action. When an armed actor or insurgent is spotted, an immediate kinetic reflex ("jumping the gun") can eliminate a single visible target while leaving unseen enablers, staging zones, and tactical traps intact. <strong>Situation awareness</strong> is not merely knowing <em>where</em> a threat was seen; it is understanding <em>why</em> the actor is there, <em>how</em> they are moving, <em>what</em> support network sustains them, and <em>where</em> they intend to strike or withdraw.
+      </p>
+      <p style="margin-bottom: 0;">
+        This paper establishes a framework for <strong>information-first thinking</strong>. It presents <strong>25 distinct terrain and environment scenarios</strong> across Kashmir-like landscapes and pairs each sighting with its primary <strong>intelligence gaps</strong>, <strong>directional/ambush hypotheses</strong>, and <strong>collection priorities</strong> before committing to a kinetic engagement.
+      </p>
+    </section>
+
+    <!-- 02. CORE DOCTRINE -->
+    <section id="sec-doctrine" class="section-block">
+      <div class="section-header">
+        <h2 class="section-title">Core Doctrine: Why Sighting &ne; Certainty</h2>
+        <span class="section-code">PARA 02 // COGNITIVE RESTRAINT</span>
+      </div>
+      <p>
+        In counterinsurgency and complex terrain operations, a raw sighting is a <em>clue</em>, not a complete picture. Acting blindly on a single sighting creates severe operational hazards:
+      </p>
+      <ul class="tactical-list">
+        <li><strong>Ambush Baiting:</strong> An exposed or lone figure on a ridge, forest edge, or bend may act as a spotter or bait designed to draw a quick-reaction force along a predictable approach route into an L-shaped or kill-zone ambush.</li>
+        <li><strong>Premature Alert:</strong> Launching a hasty assault without isolating avenues of escape can push an armed cell into dense cover, populated neighborhoods, or high-altitude passes before cordon and intelligence assets are positioned.</li>
+        <li><strong>Missing Intent and Direction:</strong> Knowing a target is at Point A tells you nothing about whether they are staging for an attack to the <strong>North</strong>, <strong>East</strong>, or <strong>West</strong>, waiting for a resupply drop, testing response times, or slipping across a sector boundary.</li>
+        <li><strong>Collateral and Escalation Risk:</strong> Operating in or adjacent to villages, orchards, markets, and transit corridors without verified intelligence increases danger to non-combatants and can degrade local human intelligence (HUMINT) access.</li>
+      </ul>
+
+      <p><strong>The Shift in Mindset:</strong> Instead of asking <em>"How fast can we engage what we see?"</em>, disciplined situation awareness asks:</p>
+      <ol class="tactical-list" style="margin-bottom: 0;">
+        <li><strong>Why is he here right now?</strong> (Reconnaissance, transit, cache check, shelter, decoy, or staging?)</li>
+        <li><strong>Which way is the real objective?</strong> (North, East, South, or West—and is the visible movement a feint?)</li>
+        <li><strong>Who else is involved?</strong> (Over-ground supporters, lookouts, logistics runners, or a second element holding high ground?)</li>
+        <li><strong>What is the trap?</strong> (Mines/IEDs, blind curves, overlapping fields of fire, or funneling roads?)</li>
+      </ol>
+    </section>
+
+    <!-- 03. INTERACTIVE 25 SCENARIO TABS -->
+    <section id="sec-scenarios" class="section-block">
+      <div class="section-header">
+        <h2 class="section-title">25 Terrain &amp; Environment Scenarios: Interactive Tactical Tabs</h2>
+        <span class="section-code">PARA 03 // SECTOR SCENARIO CONSOLE (01–25)</span>
+      </div>
+
+      <div class="tabs-control-bar">
+        <input 
+          type="text" 
+          id="scenario-search" 
+          class="search-input" 
+          placeholder="Filter 25 scenarios (e.g., Jungle, Bridge, Ridge, Snow)..."
+          oninput="filterScenarios()"
+        />
+        <div class="tab-nav-buttons">
+          <button type="button" class="step-btn" onclick="prevScenario()">&larr; PREV SECTOR</button>
+          <span id="scenario-counter" style="font-family: var(--font-mono); font-size: 0.82rem; color: var(--gold-light); padding: 0 8px;">SECTOR 01 / 25</span>
+          <button type="button" class="step-btn" onclick="nextScenario()">NEXT SECTOR &rarr;</button>
+        </div>
+      </div>
+
+      <!-- 25 Tab Buttons Grid -->
+      <div id="scenario-tabs-grid" class="scenario-tabs-grid" role="tablist" aria-label="25 Terrorist Sighting Scenarios"></div>
+
+      <!-- Active Scenario Detailed View -->
+      <div id="scenario-dossier" class="scenario-dossier" role="tabpanel"></div>
+    </section>
+
+    <!-- 04. INFERRING INTELLIGENCE GAPS -->
+    <section id="sec-inference" class="section-block">
+      <div class="section-header">
+        <h2 class="section-title">Inferring Intelligence Gaps: A Structured Method</h2>
+        <span class="section-code">PARA 04 // ANALYTICAL INFERENCE FRAMEWORK</span>
+      </div>
+      <p>
+        Seeing a terrorist in any of the 25 scenarios above leaves four core questions unanswered. Treating each gap systematically prevents reactive mistakes:
+      </p>
+
+      <div class="inference-grid">
+        <div class="inference-card">
+          <h3>1. The "Why Here?" Gap (Intent &amp; Function)</h3>
+          <p style="font-size: 0.94rem;">A sighting alone does not distinguish between distinct roles:</p>
+          <ul class="tactical-list" style="margin-bottom: 0; font-size: 0.92rem;">
+            <li><strong>Reconnaissance / Recce:</strong> Studying patrol timings, convoy speeds, camp blind spots, or crowd routines.</li>
+            <li><strong>Logistics / Sustenance:</strong> Retrieving or burying weapons/food caches, moving batteries/comms, or meeting a local facilitator.</li>
+            <li><strong>Transit / Infiltration:</strong> Moving through a corridor toward another sector without intending immediate contact at the sighting point.</li>
+            <li><strong>Decoy / Bait:</strong> Drawing forces into an unfavorable position while the main effort acts elsewhere.</li>
+          </ul>
+        </div>
+
+        <div class="inference-card">
+          <h3>2. The Directional Gap (North, East, or West—and Why?)</h3>
+          <p style="font-size: 0.94rem;">In rugged terrain, cardinal and axis direction tells you what is <em>in front</em> of the actor's trajectory:</p>
+          <ul class="tactical-list" style="font-size: 0.92rem;">
+            <li><strong>Moving North / Northwest / Northeast:</strong> Could indicate movement toward higher ridges, passes, lateral valleys, or northern approach roads—or a feint away from a southern/eastern objective.</li>
+            <li><strong>Moving East / Southeast / Northeast:</strong> Could point toward cross-valley spurs, river crossings, eastern settlements, or flank positions overlooking a route.</li>
+            <li><strong>Moving West / Southwest / Northwest:</strong> Could signal movement toward denser forest belts, western slopes, alternate escape routes, or staging areas.</li>
+          </ul>
+          <p style="font-size: 0.92rem; margin-bottom: 0;">
+            Crucially, <strong>heading is not destination</strong>. An actor walking <strong>East</strong> along a trail might turn <strong>North</strong> at the next nala junction or hold position waiting for nightfall.
+          </p>
+        </div>
+
+        <div class="inference-card">
+          <h3>3. The Ambush &amp; Trap Gap (Hidden Geometry)</h3>
+          <p style="font-size: 0.94rem; margin-bottom: 0;">
+            Attackers in mountainous and forested terrain exploit geometry: elevation above a route, blind curves where vehicles slow down, dense cover for withdrawal, and choke points like bridges or narrows. If you see one figure low or exposed, the primary danger may be <strong>above, behind, or ahead</strong>—including command-detonated devices, tripwires, or an L-shaped firing line.
+          </p>
+        </div>
+
+        <div class="inference-card">
+          <h3>4. The Network &amp; Timing Gap (Enablers and Window of Action)</h3>
+          <p style="font-size: 0.94rem; margin-bottom: 0;">
+            Is the actor operating alone, as part of a 2–4 person cell, or backed by local over-ground support providing shelter, food, or real-time movement updates? Is the action planned for <strong>now</strong> (within hours) or <strong>later</strong> (pre-positioning days ahead)?
+          </p>
+        </div>
+      </div>
+
+      <!-- Expanded Operational Inferences -->
+      <div class="mdmp-expansion-bar" style="margin-top: 24px;">
+        <div class="mdmp-expansion-title">&#9670; Extended Staff Inferences: Behavioral, Temporal &amp; Multi-Domain Indicators</div>
+        <div class="mdmp-tri-grid">
+          <div class="mdmp-subcard">
+            <h4>5. Loadout &amp; Posture Inference</h4>
+            <p>A light load (no rucksack, minimal webbing) indicates local proximity to a safe house, cache, or short-range recce/bait mission. A heavy rucksack or wrapped bundle indicates multi-day transit, ridge crossing, or cache relocation.</p>
+          </div>
+          <div class="mdmp-subcard">
+            <h4>6. Temporal &amp; Weather Window Inference</h4>
+            <p>Movement during twilight, fog, rain, or snowfall intentionally degrades aerial and optical surveillance. Sightings in clear daylight suggest either urgency, overconfidence, or deliberate exposure to lure a reaction force.</p>
+          </div>
+          <div class="mdmp-subcard">
+            <h4>7. Pattern-of-Life Anomaly Inference</h4>
+            <p>Absence of normal civilian activity (empty orchards, shuttered stalls, sudden silence in a village) near a sighting is a critical secondary indicator that locals have detected an armed presence or anticipate imminent violence.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 05. FROM GAP TO ACTION & MDMP INTEGRATION -->
+    <section id="sec-loop" class="section-block">
+      <div class="section-header">
+        <h2 class="section-title">From Gap to Action: The "Pause, Probe, Confirm" Loop &amp; MDMP</h2>
+        <span class="section-code">PARA 05 // TACTICAL EXECUTION CYCLE</span>
+      </div>
+      <p>
+        When a sighting occurs—especially in front of or inside a jungle, near a camp, or along a transit route—disciplined situation awareness follows a structured cycle rather than an immediate charge:
+      </p>
+      <ol class="tactical-list">
+        <li><strong>Freeze &amp; Frame:</strong> Lock in exact time, location, heading, posture, equipment, and visibility conditions. Do not let adrenaline compress distance or time estimates.</li>
+        <li><strong>Map the Gaps:</strong> Explicitly list what is unknown—<em>Why here? Which way (North/East/West)? Who else is nearby? Where is the ambush ground?</em></li>
+        <li><strong>Layer Collection Without Tipping Off:</strong> Combine vantage observation, overwatch, terrain/route analysis, technical/sensor cues where available, and vetted local/HUMINT inputs while avoiding actions that alert the target or endanger civilians.</li>
+        <li><strong>Test Hypotheses Against Terrain:</strong> Ask which directional and ambush hypotheses fit the ground (e.g., <em>If he is heading East toward the bridge, what overwatch positions overlook the eastern approach?</em>).</li>
+        <li><strong>Act Only When Intent and Risk Are Understood:</strong> Commit force when you have shaped the environment, identified likely avenues of escape and ambush, and minimized avoidable risk—rather than reacting blindly to the first visual cue.</li>
+      </ol>
+
+      <div class="mdmp-expansion-bar">
+        <div class="mdmp-expansion-title">&#9670; Military Decision-Making Process (MDMP) Tactical Staff Template</div>
+        <div class="mdmp-steps">
+          <div class="mdmp-step-card">
+            <span class="step-badge">MDMP STEP 1–2</span>
+            <h4>Receipt of Sighting &amp; Mission Analysis</h4>
+            <p>Log grid coordinates, time-on-target, and visual cues. Separate verified facts from assumptions; define Priority Intelligence Requirements (PIRs) before issuing movement orders.</p>
+          </div>
+          <div class="mdmp-step-card">
+            <span class="step-badge">MDMP STEP 3</span>
+            <h4>COA Development (Enemy &amp; Friendly)</h4>
+            <p>Model Enemy Most Likely COA (transit/recce) vs. Most Dangerous COA (L-shaped ambush or IED trigger). Design flanking overwatch and silent outer cordon options.</p>
+          </div>
+          <div class="mdmp-step-card">
+            <span class="step-badge">MDMP STEP 4–5</span>
+            <h4>COA Analysis (Wargaming) &amp; Comparison</h4>
+            <p>Test each approach route against high-ground dead angles, civilian density, and weather windows. Reject linear axis advances into blind curves, nalas, or dense canopy.</p>
+          </div>
+          <div class="mdmp-step-card">
+            <span class="step-badge">MDMP STEP 6–7</span>
+            <h4>Decision Approval &amp; Execution</h4>
+            <p>Execute covert ISR/HUMINT verification first. Commit assault or interdiction elements only after escape corridors and ambush perches are isolated.</p>
+          </div>
+        </div>
+      </div>
+
+      <div style="margin-top: 24px; padding-top: 18px; border-top: 1px solid var(--border-subtle);">
+        <h3 style="font-size: 1.15rem; color: var(--gold-light); margin-bottom: 10px; text-transform: uppercase; letter-spacing: 1px;">Conclusion</h3>
+        <p style="margin-bottom: 0;">
+          <strong>Situation awareness</strong> turns a raw sighting from a trigger for hasty action into a foundation for decisive, low-regret choices. Whether a terrorist is spotted at the edge of a jungle, deep under canopy, near a camp perimeter, inside a village, along a highway, beside a bridge, or near a market, the most dangerous mistake is assuming you already know the whole story. Filling the intelligence gaps—<em>why</em> he is there, <em>whether</em> his true aim lies to the north, east, or west, and <em>what</em> ambush or support network surrounds him—protects lives, preserves operational initiative, and ensures force is applied with purpose rather than impulse.
+        </p>
+      </div>
+    </section>
+
+    <!-- 06. COMPLETE REFERENCE MATRIX -->
+    <section id="sec-matrix" class="section-block">
+      <div class="section-header">
+        <h2 class="section-title">Master Reference Matrix: All 25 Terrain &amp; Environment Scenarios</h2>
+        <span class="section-code">PARA 06 // COMPLETE DOCTRINAL TABLE</span>
+      </div>
+      <div class="table-wrapper">
+        <table class="matrix-table">
+          <thead>
+            <tr>
+              <th style="width: 50px;">#</th>
+              <th style="width: 210px;">Location / Environment</th>
+              <th style="width: 220px;">Sighting Snapshot</th>
+              <th>Core Intelligence Gaps ("Why Here? What Next?")</th>
+              <th style="width: 320px;">Directional / Ambush &amp; Collection Focus</th>
+            </tr>
+          </thead>
+          <tbody id="master-matrix-body"></tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="command-footer">
+    OPS SITUATION AWARENESS PLAYBOOK &bull; INTELLIGENCE-LED RESTRAINT OVER REACTIVE ENGAGEMENTS IN COMPLEX TERRAIN &bull; ALL 25 SCENARIOS VERIFIED
+  </footer>
+</div>
+
+<script>
+const scenariosData = [
+  {
+    id: 1,
+    location: "In Front of a Jungle",
+    environment: "Forest edge / clearing",
+    sighting: "Armed individual pauses at the tree line facing an open meadow or track, scanning outward.",
+    gaps: "Why exit cover now? Is he observing a patrol route, signaling an accomplice, or checking for tripwires/sensors along the edge?",
+    directionCollection: "Direction: Could be spotting for a flank to the North/East or preparing to cross toward a West track. Collect: Watch tree-line depth and adjacent ridgelines before crossing open ground.",
+    pir: "Determine if the figure is the point scout for a multi-man cell concealed 30–80m inside the timber line.",
+    trapRisk: "Open meadow functions as a pre-sighted kill zone covered by interlocking fire from the forest shadow.",
+    counterAction: "Hold reverse-slope cover; task elevated optics or UAS to scan 150m behind the tree line before advancing."
+  },
+  {
+    id: 2,
+    location: "Inside a Jungle",
+    environment: "Dense conifer / mixed canopy",
+    sighting: "Movement spotted beneath thick foliage along a game trail or ravine floor.",
+    gaps: "Is this a hideout, a cache site, or a break-contact route? How many others are dispersed in the dead ground?",
+    directionCollection: "Direction: Canopy conceals movement toward East/West valleys. Collect: Map trail junctions, water sources, and acoustic/thermal signatures without walking into choke points.",
+    pir: "Identify whether the movement connects to a perennial water point, hollowed cedar hide, or subsurface cache.",
+    trapRisk: "Close-quarter ambush along narrow game trails with zero lateral maneuver space and overhead canopy masking.",
+    counterAction: "Establish silent outer cordon on trail exits and ridgelines; avoid single-file pursuit down the ravine floor."
+  },
+  {
+    id: 3,
+    location: "Near a Camp",
+    environment: "Perimeter / outer scrub of a security base",
+    sighting: "Figure observed moving through scrub or orchards a few hundred meters outside a camp perimeter.",
+    gaps: "Is this a probing/reconnaissance element timing guard rotations and blind spots, or a transient passerby?",
+    directionCollection: "Direction: Could be checking approach lanes from North/South or surveying mortar/standoff angles. Collect: Cross-check perimeter blind sectors, watch timing patterns, and inspect outer approaches.",
+    pir: "Assess whether standoff fire positions (RPG/mortar/sniper) or perimeter breach lanes are being ranged.",
+    trapRisk: "Luring quick-reaction teams out of the main gate into an IED or flanking ambush along the outer approach road.",
+    counterAction: "Alert tower sentries silently; deploy indirect rear-gate flankers to cut off exfiltration routes behind the scout."
+  },
+  {
+    id: 4,
+    location: "Inside a Village",
+    environment: "Courtyards, lanes, mud/brick compounds",
+    sighting: "Suspected militant slips between narrow alleys and walled compounds at dusk.",
+    gaps: "Which households are coerced vs. willing? Is there a prepared hide/tunnel or weapons cache inside a specific structure?",
+    directionCollection: "Direction: Narrow lanes allow rapid shifts East/West between compounds. Collect: Avoid blind house-to-house rushes; isolate outer lanes quietly and verify civilian/family presence.",
+    pir: "Pinpoint the exact compound cluster and verify non-combatant occupancy (women, children, elderly) inside.",
+    trapRisk: "Firing from upper-story loopholes into narrow alleys and civilian hostage/shield complications.",
+    counterAction: "Seal outer village perimeter first; conduct methodical, intelligence-guided compound isolation with civilian evacuation protocols."
+  },
+  {
+    id: 5,
+    location: "On the Highway",
+    environment: "National/arterial mountain road",
+    sighting: "Individual walks along or crosses a main highway near a culvert or retaining wall.",
+    gaps: "Is he conducting route reconnaissance for a convoy hit, planting a device, or hitching transport?",
+    directionCollection: "Direction: Highway runs North–South (or East–West); look for lookouts on upslope ledges. Collect: Check culverts, guardrails, and high ground overlooking slow-speed stretches.",
+    pir: "Verify whether an IED was placed inside the culvert or if a vehicle-borne pickup is imminent.",
+    trapRisk: "Command-detonated culvert IED triggered when a patrol stops to investigate the suspicious pedestrian.",
+    counterAction: "Halt outside standoff radius; sweep culvert with counter-IED assets and scan upslope ledges for trigger-men."
+  },
+  {
+    id: 6,
+    location: "Near a Bridge",
+    environment: "River crossing / gorge span",
+    sighting: "Person lingers near bridge abutments, approaches, or riverbed below a span.",
+    gaps: "Is the bridge a target for sabotage/interdiction, a choke point for an ambush, or a crossing point between banks?",
+    directionCollection: "Direction: Crossing shifts threat between North/South or East/West riverbanks. Collect: Monitor approaches on both sides and riverbed dead ground before funneling forces across.",
+    pir: "Determine if demolition charges are being rigged on piers or if the span is a funnel for a far-bank ambush.",
+    trapRisk: "Channelized troops/vehicles trapped on an exposed span under plunging fire from gorge walls.",
+    counterAction: "Secure near-side high ground first; inspect abutments remotely before committing crossing elements."
+  },
+  {
+    id: 7,
+    location: "Near a Market",
+    environment: "Crowded bazaar / bus stand edge",
+    sighting: "Individual blends into crowd near stalls with a bulky bag or keeps eyes on security posts.",
+    gaps: "Is this a surveillance run on soft targets/patrols, a courier drop, or an imminent crowd attack?",
+    directionCollection: "Direction: Crowd flow can mask movement in any cardinal direction. Collect: Coordinate discreetly with local police/observers to avoid panic or stampede in dense crowds.",
+    pir: "Identify courier handoff partners, parked vehicles, or exit alleys used to slip out of the bazaar.",
+    trapRisk: "Mass civilian casualties from crossfire or panic stampede if an overt kinetic confrontation erupts.",
+    counterAction: "Track discreetly via plainclothes/CCTV/observation posts until the subject exits into a low-density choke point."
+  },
+  {
+    id: 8,
+    location: "High Ridge / Crestline",
+    environment: "Dominant hill feature",
+    sighting: "Silhouette or movement spotted along an exposed ridge above a valley road or trail.",
+    gaps: "Why take high ground? Is he acting as an early-warning spotter, establishing an overwatch/ambush perch, or navigating?",
+    directionCollection: "Direction: High ground overlooks targets to the North, East, or West. Collect: Assume elevated flanking fire on lower trails; do not advance straight up an unscreened spur.",
+    pir: "Determine whether the ridge position relays radio/visual signals to a larger group in the adjacent valley.",
+    trapRisk: "Severe uphill tactical disadvantage with rolling boulders, plunging automatic fire, and exposed skyline approaches.",
+    counterAction: "Avoid frontal spur climbs; maneuver via dead-ground saddles to gain equal or superior elevation on the flank."
+  },
+  {
+    id: 9,
+    location: "Apple / Walnut Orchard",
+    environment: "Cultivated tree rows",
+    sighting: "Figure moves crouched between evenly spaced orchard trees near a village edge.",
+    gaps: "Is he using seasonal cover to slip past observation posts, meeting a contact, or staging near a road?",
+    directionCollection: "Direction: Tree rows channel movement North/South/East/West while breaking line of sight. Collect: Identify orchard owners/workers via vetted channels and check adjacent walls/ditches.",
+    pir: "Ascertain if the orchard connects a village safe house to an outer nala or highway pick-up point.",
+    trapRisk: "Low-visibility foliage masking short-range firing lanes and concealed dugouts beneath orchard sheds.",
+    counterAction: "Cordon orchard perimeter roads and irrigation bunds; clear rows systematically with overlapping sectors."
+  },
+  {
+    id: 10,
+    location: "Terraced Fields",
+    environment: "Stepped agricultural slopes",
+    sighting: "Movement noticed along stone bunds or irrigation channels on terraced hillsides.",
+    gaps: "Is he using terrace walls as breastworks/cover or moving parallel to a valley floor?",
+    directionCollection: "Direction: Terraces run along contours (East/West) with steep drops (North/South). Collect: Watch for firing positions behind stone walls and dead angles below each step.",
+    pir: "Establish whether the actor is traversing laterally between hamlets or occupying a prepared stone-wall firing trench.",
+    trapRisk: "Each stone riser creates a natural bunker and blind dead angle directly beneath the wall edge.",
+    counterAction: "Maintain elevated flank observation to look down into terrace steps rather than climbing directly up the tiers."
+  },
+  {
+    id: 11,
+    location: "Riverbank / Nala (Stream Bed)",
+    environment: "Gravel bed / rocky ravine",
+    sighting: "Individual walks along a dry or low-water stream bed cutting through hills.",
+    gaps: "Why use a nala? Stream beds hide thermal/visual profiles and bypass road checkpoints.",
+    directionCollection: "Direction: Follows natural drainage North-to-South or West-to-East into valleys. Collect: Check overhanging banks and canyon narrows where an ambush or bypass could occur.",
+    pir: "Identify which road bridge, village edge, or forest spur the nala drainage intersects downstream or upstream.",
+    trapRisk: "Steep gravel banks trap patrols inside a sunken trench dominated by shooters on the upper lip.",
+    counterAction: "Place blocking positions at nala confluences and upper banks; never walk blindly down the center of a canyon."
+  },
+  {
+    id: 12,
+    location: "Blind Curve / Hairpin Bend",
+    environment: "Mountain switchback",
+    sighting: "Person spotted near dense brush on the inside or outside of a tight road bend.",
+    gaps: "Classic ambush terrain: is he testing vehicle deceleration, placing an obstacle, or waiting with a support team?",
+    directionCollection: "Direction: Road turns sharply (North/East/West); attackers often hold upslope cover. Collect: Never treat a blind bend sighting as isolated; scan upper slopes and exit bends first.",
+    pir: "Detect whether an ambush firing line is positioned 50–150m upslope covering the apex of the switchback.",
+    trapRisk: "Vehicles forced to slow to walking speed at the apex become stationary targets for plunging fire.",
+    counterAction: "Dismount well before the blind apex; clear upslope vantage points before moving vehicles around the bend."
+  },
+  {
+    id: 13,
+    location: "Abandoned / Ruined Structure",
+    environment: "Derelict house, mill, or shed",
+    sighting: "Brief movement or light/sign seen inside an empty, crumbling building near a track.",
+    gaps: "Is this a temporary transit shelter, a cache point, or a booby-trapped/fortified firing position?",
+    directionCollection: "Direction: Positioned along a route leading North, East, or West. Collect: Avoid impulsive entry; observe entry/exit points and check for tripwires or second-floor vantage.",
+    pir: "Confirm headcount inside and check for subterranean storage pits or escape tunnels under floorboards.",
+    trapRisk: "Doorway booby traps, collapsing masonry, and pre-aimed interior mouse-holes.",
+    counterAction: "Isolate all exits from cover; use technical inspection/call-out procedures rather than rushing the threshold."
+  },
+  {
+    id: 14,
+    location: "Alpine Meadow / Dhok",
+    environment: "High-altitude pasture",
+    sighting: "Lone figure or small group crosses open high pasture above the tree line.",
+    gaps: "Are they infiltrating/exfiltrating across high passes, moving seasonal caches, or evading valley patrols?",
+    directionCollection: "Direction: High passes link North/West/East ranges across borders or districts. Collect: Track weather windows, pass approaches, and lower tree-line descent routes.",
+    pir: "Determine whether seasonal shepherd huts (dhoks) are being used for coercion, resupply, or radio relay.",
+    trapRisk: "Long-range sniper/DMR overwatch from rocky crags ringing the open alpine bowl.",
+    counterAction: "Track trajectory toward the tree-line descent funnel and interdict at sheltered choke points."
+  },
+  {
+    id: 15,
+    location: "Snowbound Pass / Slope",
+    environment: "Winter or high-elevation snow",
+    sighting: "Fresh tracks or dark figure spotted against snow cover on a slope or saddle.",
+    gaps: "Snow reveals movement but restricts routes—why expose tracks now? Moving under time pressure or resupply?",
+    directionCollection: "Direction: Constrained to passable saddles (North/East/West) and avalanche-safe lines. Collect: Read track direction, spacing, and load weight; anticipate bottleneck ambush points.",
+    pir: "Calculate group size, pace, and elapsed time from track depth, stride length, and snow crust refreeze.",
+    trapRisk: "Predictable narrow snow trenches, frostbite exposure, and avalanche-prone slopes above the trail.",
+    counterAction: "Exploit predictable terrain bottlenecks ahead of the track line rather than following directly in their footsteps."
+  },
+  {
+    id: 16,
+    location: "Outskirts / Fringe of Town",
+    environment: "Peri-urban sprawl / construction",
+    sighting: "Figure slips between unfinished buildings, timber stacks, and peripheral lanes.",
+    gaps: "Is he linking up with an urban cell, reconnoitering security checkpoints, or staging for an urban strike?",
+    directionCollection: "Direction: Fringe bridges rural cover (North/West) and urban streets (East/South). Collect: Map unfinished structures, walls, and vehicle access routes before closing in.",
+    pir: "Identify safe-house handover points or waiting commercial vehicles transitioning into the town center.",
+    trapRisk: "Multi-story concrete shells offering 360-degree elevated cover and rapid escape into dense urban blocks.",
+    counterAction: "Seal arterial roads connecting the fringe to the town core before conducting systematic block clearance."
+  },
+  {
+    id: 17,
+    location: "Paddy Field / Marshy Wetland",
+    environment: "Flooded or wet valley flats",
+    sighting: "Movement spotted along raised embankments (bunds) across open wet fields.",
+    gaps: "Why cross open wet ground where concealment is poor? Urgent transit, bypassing a road block, or bait?",
+    directionCollection: "Direction: Bunds form narrow causeways heading North, East, or West. Collect: Watch distant tree lines and embankments for overwatch covering the causeway.",
+    pir: "Determine what road checkpoint or river crossing the actor is bypassing via the wetland bunds.",
+    trapRisk: "Pursuers forced onto narrow raised bunds have zero cover and cannot deploy laterally in deep mud.",
+    counterAction: "Intercept at the dry-ground exit nodes on the far side of the wetland rather than pursuing along the bunds."
+  },
+  {
+    id: 18,
+    location: "Cave / Rock Outcrop / Cliff Base",
+    environment: "Karst/rocky escarpment",
+    sighting: "Figure disappears into boulders, crevices, or cliff-base scrub.",
+    gaps: "Is there a natural cave hideout, a stored cache, or a concealed sniper/spotter nest among the rocks?",
+    directionCollection: "Direction: Rock formations shield flanks toward North/East/West. Collect: Establish stand-off observation; rocks create ricochet hazards and tight firing slits.",
+    pir: "Map secondary chimney exits or connecting fissures behind the main boulder field.",
+    trapRisk: "Bullet/fragmentation ricochets off granite/limestone faces and mutually supporting rock loopholes.",
+    counterAction: "Maintain stand-off containment; flank above the cliff line to cut off vertical escape routes."
+  },
+  {
+    id: 19,
+    location: "School / Clinic Vicinity",
+    environment: "Near closed or operating public building",
+    sighting: "Armed or suspicious individual seen near compound walls or rear grounds of a public facility.",
+    gaps: "Is this opportunistic cover using civilian/sensitive structures as a shield, or targeting/staging nearby?",
+    directionCollection: "Direction: Adjacent lanes lead North, East, or West into residential pockets. Collect: Prioritize civilian safety and non-escalation; verify occupancy and keep kinetic options tightly constrained.",
+    pir: "Confirm whether classes/patients are currently inside and whether the actor is merely transiting the rear wall.",
+    trapRisk: "Severe humanitarian and strategic fallout if a firefight erupts adjacent to children or medical staff.",
+    counterAction: "Hold fire; shadow the individual until clear of the sensitive compound perimeter before interdicting."
+  },
+  {
+    id: 20,
+    location: "Religious / Shrine Grounds",
+    environment: "Outer walls or courtyard perimeter",
+    sighting: "Individual lingers near outer walls or pathway adjacent to a shrine/mosque/temple complex.",
+    gaps: "High sensitivity: is he exploiting sanctuary norms/crowds to blend in, or moving along an adjacent path?",
+    directionCollection: "Direction: Footpaths often branch North/South/East/West around perimeter walls. Collect: Avoid heavy-handed intrusion; rely on local intelligence and discreet perimeter observation.",
+    pir: "Verify if a clandestine courier exchange or shelter arrangement is occurring outside the main prayer/visiting hours.",
+    trapRisk: "Public outrage and escalation if armed troops enter sacred precincts without verified necessity.",
+    counterAction: "Observe outer footpath junctions discreetly and intercept on neutral approaches away from the complex."
+  },
+  {
+    id: 21,
+    location: "Foothill / Karewa Plateau",
+    environment: "Elevated flat-topped alluvial plain",
+    sighting: "Figure moves along the edge of a karewa bluff overlooking lower plains or orchards.",
+    gaps: "Karewas offer commanding views and flat travel—is he surveying targets below or moving between valleys?",
+    directionCollection: "Direction: Bluff edge faces North, East, or West over lower approaches. Collect: Note that bluff edges telegraph silhouettes against the sky or valley floor; watch approach gullies.",
+    pir: "Identify which highway stretch, camp, or village below is under direct line-of-sight observation from the bluff.",
+    trapRisk: "Eroded vertical clay gullies cutting into the karewa edge create sudden ambush pockets.",
+    counterAction: "Approach via neighboring plateau spurs or gullies to cut off lateral retreat across the flat tableland."
+  },
+  {
+    id: 22,
+    location: "Tunnel / Culvert / Underpass",
+    environment: "Drainage tunnel or road underpass",
+    sighting: "Person enters or exits a dark drainage culvert or road underpass near a transit route.",
+    gaps: "Is he using subterranean/covered passage to cross unseen, plant an explosive, or hide from overhead observation?",
+    directionCollection: "Direction: Tunnel aligns North–South or East–West beneath surface routes. Collect: Inspect both portals and check surface ground directly above the culvert.",
+    pir: "Determine if an under-road IED is being emplaced or if the culvert serves as a weather-proof cache.",
+    trapRisk: "Confined blast channeling inside the culvert and command-wire triggers hidden in adjacent brush.",
+    counterAction: "Cover both entry and exit portals from stand-off distance; deploy technical/K9/IED sweep before entry."
+  },
+  {
+    id: 23,
+    location: "Powerline / Telecom Corridor",
+    environment: "Cleared utility right-of-way",
+    sighting: "Individual walks along a cleared transmission line swath cutting through forest or hills.",
+    gaps: "Utility corridors provide a straight line of sight and easy walking—why risk visibility on a cleared line?",
+    directionCollection: "Direction: Straight swath points North, East, or West across rugged terrain. Collect: Expect observation from adjacent forest edges; cleared lines can act as kill lanes or navigation aids.",
+    pir: "Assess whether pylon bases are being targeted or if the cleared corridor is a rapid night-navigation handrail.",
+    trapRisk: "The cleared swath is an open fire lane dominated by shooters concealed inside the flanking timber edges.",
+    counterAction: "Move inside the parallel forest edge rather than walking down the exposed utility clearing."
+  },
+  {
+    id: 24,
+    location: "Night / Low-Visibility Patrol Sector",
+    environment: "Darkness, fog, or heavy rain",
+    sighting: "Thermal/night sighting or brief visual glimpse of movement during low visibility.",
+    gaps: "Night/fog is prime time for infiltration, ambush setup, or cache retrieval—is it a small cell or a larger group?",
+    directionCollection: "Direction: Low visibility masks turns toward North, East, or West. Collect: Rely on multi-sensor confirmation (thermal, acoustic, ground signs) rather than single-frame or ambiguous cues.",
+    pir: "Correlate thermal/acoustic contacts across multiple sensors to confirm human gait, weapon profiles, and group count.",
+    trapRisk: "Fratricide, misidentification of wildlife/civilians, or walking into a silent night ambush.",
+    counterAction: "Verify via cross-sensor triangulation and establish illuminated/thermal overwatch before closing distance."
+  },
+  {
+    id: 25,
+    location: "Post-Incident / Adjacent Sector",
+    environment: "Nearby valley or ridge after an alert",
+    sighting: "Armed figure spotted moving away from or parallel to an active security search zone.",
+    gaps: "Is he fleeing a nearby operation, reinforcing an attack elsewhere, or setting a secondary ambush on responding forces?",
+    directionCollection: "Direction: Often moves away from immediate cordon toward an unsearched North/East/West axis. Collect: Anticipate secondary ambushes along reinforcement routes and check lateral escape valleys.",
+    pir: "Determine whether this is an escaping leader from the primary cordon or a sleeper team ambushing incoming QRTs.",
+    trapRisk: "Secondary IEDs and ambushes laid specifically along the predictable highway/trail routes used by reinforcements.",
+    counterAction: "Pre-position outer stop-groups on lateral escape ridges and vary reinforcement approach routes."
+  }
+];
+
+let activeScenarioIndex = 0;
+
+function verifyAccess(event) {
+  event.preventDefault();
+  const input = document.getElementById('passcode-input').value.trim();
+  const errorEl = document.getElementById('auth-error');
+  if (input === 'sof1963') {
+    errorEl.textContent = '';
+    document.getElementById('lock-screen').classList.add('unlocked');
+    document.getElementById('main-app').classList.add('visible');
+    sessionStorage.setItem('ops_sa_unlocked', 'true');
+  } else {
+    errorEl.textContent = 'ACCESS DENIED // INVALID AUTHORIZATION CODE';
+    document.getElementById('passcode-input').value = '';
+    document.getElementById('passcode-input').focus();
+  }
+  return false;
+}
+
+function renderTabs(filterText = '') {
+  const grid = document.getElementById('scenario-tabs-grid');
+  grid.innerHTML = '';
+  const query = filterText.toLowerCase();
+
+  scenariosData.forEach((sc, idx) => {
+    const match =
+      sc.location.toLowerCase().includes(query) ||
+      sc.environment.toLowerCase().includes(query) ||
+      sc.sighting.toLowerCase().includes(query) ||
+      sc.gaps.toLowerCase().includes(query) ||
+      sc.directionCollection.toLowerCase().includes(query);
+
+    if (!match) return;
+
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'scenario-tab-btn' + (idx === activeScenarioIndex ? ' active' : '');
+    btn.setAttribute('role', 'tab');
+    btn.setAttribute('aria-selected', idx === activeScenarioIndex ? 'true' : 'false');
+    btn.innerHTML = `<span class="tab-num">${String(sc.id).padStart(2, '0')}</span><span>${sc.location}</span>`;
+    btn.onclick = () => selectScenario(idx);
+    grid.appendChild(btn);
+  });
+}
+
+function selectScenario(index) {
+  activeScenarioIndex = index;
+  const sc = scenariosData[index];
+  document.getElementById('scenario-counter').textContent = `SECTOR ${String(sc.id).padStart(2, '0')} / 25`;
+
+  const dossier = document.getElementById('scenario-dossier');
+  dossier.innerHTML = `
+    <div class="dossier-top">
+      <div>
+        <div class="dossier-id">SCENARIO SECTOR #${String(sc.id).padStart(2, '0')} // TACTICAL INTELLIGENCE DOSSIER</div>
+        <h3 class="dossier-title">${sc.location}</h3>
+      </div>
+      <div class="dossier-env-tag">TERRAIN PROFILE: ${sc.environment}</div>
+    </div>
+
+    <div class="dossier-grid">
+      <div class="dossier-box highlight-sight">
+        <div class="box-label">01. Sighting Snapshot (Raw Cue)</div>
+        <p style="margin-bottom: 0;">${sc.sighting}</p>
+      </div>
+      <div class="dossier-box highlight-gap">
+        <div class="box-label">02. Core Intelligence Gaps ("Why Here? What Next?")</div>
+        <p style="margin-bottom: 0;">${sc.gaps}</p>
+      </div>
+      <div class="dossier-box highlight-dir">
+        <div class="box-label">03. Directional / Ambush &amp; Collection Focus</div>
+        <p style="margin-bottom: 0;">${sc.directionCollection}</p>
+      </div>
+    </div>
+
+    <div class="mdmp-expansion-bar">
+      <div class="mdmp-expansion-title">&#9670; MDMP Tactical Inference &amp; Restraint Protocol for Sector #${String(sc.id).padStart(2, '0')}</div>
+      <div class="mdmp-tri-grid">
+        <div class="mdmp-subcard">
+          <h4>Priority Intelligence Requirement (PIR)</h4>
+          <p>${sc.pir}</p>
+        </div>
+        <div class="mdmp-subcard">
+          <h4>Hidden Geometry &amp; Ambush Trap</h4>
+          <p>${sc.trapRisk}</p>
+        </div>
+        <div class="mdmp-subcard">
+          <h4>Recommended Non-Reactive Action</h4>
+          <p>${sc.counterAction}</p>
+        </div>
+      </div>
+    </div>
+  `;
+
+  renderTabs(document.getElementById('scenario-search').value);
+}
+
+function prevScenario() {
+  const nextIdx = (activeScenarioIndex - 1 + scenariosData.length) % scenariosData.length;
+  selectScenario(nextIdx);
+}
+
+function nextScenario() {
+  const nextIdx = (activeScenarioIndex + 1) % scenariosData.length;
+  selectScenario(nextIdx);
+}
+
+function filterScenarios() {
+  const val = document.getElementById('scenario-search').value;
+  renderTabs(val);
+}
+
+function renderMasterTable() {
+  const tbody = document.getElementById('master-matrix-body');
+  tbody.innerHTML = '';
+  scenariosData.forEach((sc, idx) => {
+    const tr = document.createElement('tr');
+    tr.style.cursor = 'pointer';
+    tr.title = 'Click to open Scenario #' + sc.id + ' in the Interactive Tab Console';
+    tr.onclick = () => {
+      selectScenario(idx);
+      document.getElementById('sec-scenarios').scrollIntoView({ behavior: 'smooth' });
+    };
+    tr.innerHTML = `
+      <td><strong>${sc.id}</strong></td>
+      <td><strong>${sc.location}</strong><br><span style="color: var(--text-muted); font-size: 0.84rem;">(${sc.environment})</span></td>
+      <td>${sc.sighting}</td>
+      <td>${sc.gaps}</td>
+      <td>${sc.directionCollection}</td>
+    `;
+    tbody.appendChild(tr);
+  });
+}
+
+// Initialize on load
+document.addEventListener('DOMContentLoaded', () => {
+  if (sessionStorage.getItem('ops_sa_unlocked') === 'true') {
+    document.getElementById('lock-screen').classList.add('unlocked');
+    document.getElementById('main-app').classList.add('visible');
+  }
+  selectScenario(0);
+  renderMasterTable();
+});
+</script>
+</body>
+</html>
