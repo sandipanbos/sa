@@ -303,6 +303,28 @@
   .status-label { color: var(--text-muted); }
   .status-val { color: var(--gold-light); font-weight: 700; }
 
+  .logout-btn {
+    margin-top: 10px;
+    width: 100%;
+    padding: 7px 12px;
+    background: rgba(212, 175, 55, 0.12);
+    border: 1px solid var(--gold-primary);
+    color: var(--gold-light);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    border-radius: 2px;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.15s;
+  }
+
+  .logout-btn:hover {
+    background: linear-gradient(180deg, #e5c158 0%, #b38728 100%);
+    color: #110d02;
+  }
+
   /* Navigation Bar */
   .mdmp-nav {
     background: #10151a;
@@ -814,6 +836,7 @@
         <div class="status-row"><span class="status-label">SCENARIOS:</span><span class="status-val">25 TERRAIN SECTORS</span></div>
         <div class="status-row"><span class="status-label">CYCLE:</span><span class="status-val">PAUSE &bull; PROBE &bull; CONFIRM</span></div>
         <div class="status-row"><span class="status-label">ACCESS:</span><span class="status-val" style="color: #7d9b6f;">VERIFIED</span></div>
+        <button type="button" class="logout-btn" onclick="logoutAccess()">&#128274; LOG OUT / LOCK</button>
       </div>
     </div>
   </header>
@@ -1347,6 +1370,17 @@ function verifyAccess(event) {
   return false;
 }
 
+function logoutAccess() {
+  sessionStorage.removeItem('ops_sa_unlocked');
+  document.getElementById('main-app').classList.remove('visible');
+  document.getElementById('lock-screen').classList.remove('unlocked');
+  const input = document.getElementById('passcode-input');
+  input.value = '';
+  document.getElementById('auth-error').textContent = '';
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  setTimeout(() => input.focus(), 150);
+}
+
 function renderTabs(filterText = '') {
   const grid = document.getElementById('scenario-tabs-grid');
   grid.innerHTML = '';
@@ -1474,6 +1508,4 @@ document.addEventListener('DOMContentLoaded', () => {
 </script>
 </body>
 </html>
-"""
-
- 
+```[cite: 5]
